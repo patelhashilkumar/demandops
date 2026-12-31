@@ -78,6 +78,23 @@
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
+  },
+  {
+   "today": "2011-07-17",
+   "wape": 0.8753711808070741,
+   "coverage": 0.7433333333333333,
+   "shift": {
+    "fast": -0.1638528582010853,
+    "on-off": 0.17511372069785403,
+    "slow": -0.01126086249676872
+   },
+   "scores": {
+    "Same weekday last week": 1.3618002195389682,
+    "LightGBM": 0.9145399653340636,
+    "Chronos-2 with extra columns": 0.8821858142714906
+   },
+   "champion": "Chronos-2 with extra columns",
+   "promoted": false
   }
  ],
  "alerts": [
@@ -94,5 +111,5 @@
    "change": -0.285
   }
  ],
- "published_at": "2026-12-31T06:29:18+00:00"
+ "published_at": "2026-12-31T06:43:10+00:00"
 }
