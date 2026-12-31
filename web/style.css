@@ -7,7 +7,7 @@
 :root { color-scheme: light; --haze: #f6e3c4; --ink: #15191e; --card: #c79a63; --light: #ead2ae; --tape: #ff6a13; --post: #1d4fae; --sign: #ffcf1f; --soft: #5d5142; --line: #15191e26; --pad: clamp(1.1rem, 4vw, 4rem); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; }
+html.lenis, html.lenis body { height: auto; }
 body { margin: 0; background: var(--haze); color: var(--ink); font: 500 1.1rem/1.5 Barlow, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 h1, h2, h3, .big, .brand { font-family: "Barlow Condensed", Impact, sans-serif; font-weight: 700; line-height: .92; letter-spacing: -.02em; text-wrap: balance; }
@@ -47,10 +47,16 @@ h3 { font-size: 2rem; margin: 2.4rem 0 .6rem; }
 .answer .soft { color: var(--ink); font-size: 1.05rem; }
 .answer ul { list-style: none; display: grid; gap: 1.6rem; margin: 3rem 0 1.8rem; }
 .answer li { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .3rem 1rem; font-weight: 700; font-size: 1.25rem; }
-.answer li::after { content: ""; grid-column: 1 / -1; height: 2.6rem; width: calc(var(--v) / 123 * 100%); background: var(--post); }
+.answer li::after { content: ""; grid-column: 1 / -1; height: 2.6rem; width: calc(var(--v) / 123 * 100% * var(--grown, 1)); background: var(--post); }
 .answer li:first-child::after { background: repeating-linear-gradient(115deg, var(--ink) 0 1.4rem, var(--sign) 1.4rem 2.8rem); }
 .answer li:last-child::after { background: var(--tape); }
 .answer b { font: 700 4rem/.8 Sign, sans-serif; letter-spacing: -.02em; }
+
+.answer b { font-variant-numeric: tabular-nums; }
+.word { display: inline-block; } .word span { display: inline-block; transform-origin: 0 100%; }
+.tape { overflow: hidden; background: var(--sign); border-block: .9rem solid; border-image: repeating-linear-gradient(115deg, var(--ink) 0 1.4rem, var(--sign) 1.4rem 2.8rem) 14; }
+.tape div { display: flex; width: max-content; font: 700 clamp(2.4rem, 5vw, 5rem)/1.35 "Barlow Condensed", sans-serif; letter-spacing: -.02em; will-change: transform; } .tape span { padding-right: 1.1em; white-space: nowrap; }
+.stocking { overflow: clip; }
 
 .ahead, .weekly { background: #fff; }
 .ahead label { font-weight: 700; }
@@ -80,6 +86,12 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { text-align: left; padding: .6rem 1.4rem .6rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { border-bottom: 3px solid var(--ink); }
 #alerts { list-style: none; } #alerts li { font-weight: 700; } #alerts li.none { font-weight: 500; }
+/* the weekly scores hang on a board, like departures in a station */
+.weekly { --soft: #a9b3bd; --line: #ffffff24; background: #0c0f13; color: #fff; }
+.weekly table { border-collapse: separate; border-spacing: 0 .4rem; font: 600 1.45rem/1.2 "Barlow Condensed", sans-serif; }
+.weekly th { border: 0; color: var(--soft); font-size: 1.05rem; }
+.weekly td { border: 0; padding: .7rem 1.4rem .75rem 1rem; color: var(--sign); background: linear-gradient(#262c34 0 calc(50% - 1px), #0c0f13 0 calc(50% + 1px), #1c2128 0); }
+.weekly td:first-child { border-radius: .4rem 0 0 .4rem; color: #fff; } .weekly td:last-child { border-radius: 0 .4rem .4rem 0; }
 footer { background: var(--ink); color: #e3e7ea; display: grid; gap: .8rem; padding-block: 3rem 2rem; }
 footer p { max-width: 70ch; }
 .more { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1.2rem; } .more span { width: 100%; font-weight: 700; color: #fff; } .more a { padding: .4rem 0; }
@@ -89,4 +101,4 @@ footer p { max-width: 70ch; }
 	.pitch { place-content: start center; padding-top: 13svh; } h1 { font-size: clamp(3rem, 15.5vw, 6rem); } .pitch p { font-size: 1rem; }
 	.stocking { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .walk { height: 100svh; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .walk { height: 100svh; } * { transition: none !important; } }

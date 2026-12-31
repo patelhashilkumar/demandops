@@ -103,7 +103,7 @@ The other commands are in [AGENTS.md](AGENTS.md). [DATA.md](DATA.md) describes t
 
 ## Credits
 
-Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Barlow and Barlow Condensed by Jeremy Tribby (OFL). The box pictures are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene). 3D scene: [three.js](https://threejs.org) (MIT).
+Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Barlow and Barlow Condensed by Jeremy Tribby (OFL). The box pictures are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene). 3D scene: [three.js](https://threejs.org) (MIT). Movement: [Motion](https://motion.dev) and smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) (both MIT).
 
 ---
 

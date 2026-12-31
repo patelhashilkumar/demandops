@@ -1,6 +1,10 @@
 import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
 import { suggestStock, targetShare, ticks } from "./stock.js";
 
+// The page works without its movement, so a failure there must not stop anything.
+let moves = {};
+import("./motion.js").then((loaded) => (moves = loaded), (error) => console.warn("No movement here", error));
+
 const LIVE = "https://raw.githubusercontent.com/patelhashilkumar/demandops/main/published/";
 const SAVED = new URL("./data/", import.meta.url).href;
 const FILES = ["state.json", "products.json", "forecast.parquet", "recent.parquet"];
@@ -9,7 +13,7 @@ const DAYS_SHOWN = 56;
 const STALE_DAYS = 10;
 const DAY_MS = 1100;
 const SVG = "http://www.w3.org/2000/svg";
-const HEIGHT = 240;
+const HEIGHT = 320;
 const PAD = { top: 10, right: 8, bottom: 24, left: 40 };
 const $ = (id) => document.getElementById(id);
 
@@ -158,6 +162,7 @@ async function showAisle(rows, list, names, onPick) {
 	const products = list.map(({ id, group }) => ({ id, group, name: names[id] ?? id, days: (days.get(id) ?? []).map((row) => row.p50) }));
 	const when = $("when");
 	const tag = $("tag");
+	addEventListener("scroll", () => (tag.hidden = true), { passive: true });
 	const walk = $("walk");
 	const aisle = await openAisle($("stage"), products, {
 		onPick,
@@ -227,6 +232,7 @@ async function main() {
 		return rows;
 	};
 	let ahead = [];
+	let drawn;
 	let aisle;
 	const update = async () => {
 		const id = select.value;
@@ -235,6 +241,8 @@ async function main() {
 		const past = await find(`SELECT epoch_ms(date)::DOUBLE AS date, sales FROM 'recent.parquet' WHERE series_id = ? ORDER BY date`, id);
 		ahead = await find(`SELECT epoch_ms(date)::DOUBLE AS date, p10, p50, p90 FROM 'forecast.parquet' WHERE series_id = ? ORDER BY date`, id);
 		showProduct(files.products[id] ?? id, past.slice(-DAYS_SHOWN), ahead);
+		if (id !== drawn) moves.drawLines?.($("chart"));
+		drawn = id;
 		showStock(ahead);
 	};
 	select.addEventListener("change", update);
