@@ -103,3 +103,60 @@ def test_an_error_alert_needs_history_and_a_clear_jump():
     assert not ops.error_jumped([0.5, 0.5], 5.0)
     assert not ops.error_jumped([0.5, 0.6, 0.7, 0.5], 0.8)
     assert ops.error_jumped([0.5, 0.6, 0.7, 0.5], 0.9)
+
+
+class Spoiled(Level):
+    """A model whose answer is not whole."""
+
+    def __init__(self, how):
+        super().__init__("spoiled", 1.0)
+        self.how = how
+
+    def predict(self, horizon, future):
+        table = super().predict(horizon, future)
+        if self.how == "half the products":
+            return table.filter(pl.col("series_id").is_in(table["series_id"].unique().sort()[: table["series_id"].n_unique() // 2].implode()))
+        if self.how == "short":
+            return table.filter(pl.col("date") < table["date"].max())
+        if self.how == "twice":
+            return pl.concat([table, table.head(1)])
+        return table.with_columns(pl.when(pl.col("date").dt.weekday() == 3).then(float("nan")).otherwise("p50").alias("p50"))
+
+
+@pytest.mark.parametrize("how", ["half the products", "short", "twice", "not a number"])
+def test_a_partial_or_broken_forecast_is_never_published(folder, how):
+    with pytest.raises(ValueError, match="nothing published"):
+        ops.run_week([Spoiled(how)], make_sales(days=330), folder)
+    assert not folder.exists()
+
+
+def test_a_challenger_cannot_win_by_skipping_products(folder):
+    sales = make_sales(days=330)
+    state = ops.run_week([Level("whole", 1.15), Spoiled("half the products")], sales, folder)
+    assert state["champion"] == "whole"
+    assert state["weeks"][-1]["scores"]["spoiled"] is None
+
+
+def test_the_replay_stops_while_a_whole_forecast_still_fits(folder):
+    last = START + timedelta(days=27)
+    sales = make_sales(days=330).filter(pl.col("date") <= last)
+    assert ops.run_week([Level("good", 1.15)], sales, folder)["finished"]
+    assert not folder.exists()
+
+
+def test_the_old_forecast_comes_back_when_the_swap_fails(folder, monkeypatch):
+    sales = make_sales(days=330)
+    ops.run_week([Level("good", 1.15)], sales, folder)
+    before = {p.name: p.read_bytes() for p in folder.iterdir()}
+    real, calls = ops.os.replace, []
+
+    def second_fails(a, b):
+        calls.append(a)
+        if len(calls) == 2:
+            raise PermissionError("in use")
+        real(a, b)
+
+    monkeypatch.setattr(ops.os, "replace", second_fails)
+    with pytest.raises(PermissionError):
+        ops.run_week([Level("good", 1.15)], sales, folder)
+    assert {p.name: p.read_bytes() for p in folder.iterdir()} == before

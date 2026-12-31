@@ -63,18 +63,30 @@ def error_jumped(earlier: list[float], latest: float) -> bool:
     return len(earlier) >= 4 and latest > ERROR_LIMIT * max(earlier[-ERROR_WEEKS:])
 
 
-def compare(models: list[Forecaster], known: pl.DataFrame, today: date) -> dict[str, float]:
-    """WAPE of every model on the latest finished weeks, each forecast made a week ahead."""
-    scores: dict[str, float] = {}
+def is_whole(forecast: pl.DataFrame, products: list[str], cutoff: date, horizon: int) -> bool:
+    """One row with real numbers for every product and every day."""
+    first, last = cutoff + timedelta(days=1), cutoff + timedelta(days=horizon)
+    numbers = forecast.select("p10", "p50", "p90").to_numpy()
+    return (forecast.height == len(products) * horizon and forecast.select("series_id", "date").n_unique() == forecast.height
+            and set(forecast["series_id"]) == set(products) and forecast["date"].is_between(first, last).all()
+            and bool(np.isfinite(numbers).all()))
+
+
+def compare(models: list[Forecaster], known: pl.DataFrame, today: date) -> dict[str, float | None]:
+    """WAPE of every model on the latest finished weeks, each forecast made a week ahead. None: it left something out."""
+    scores: dict[str, float | None] = {}
+    products = known["series_id"].unique().to_list()
     for model in models:
-        real, guess = [], []
+        real, guess, whole = [], [], True
         for back in range(COMPARE_WEEKS, 0, -1):
             cutoff = today - timedelta(days=7 * back)
-            out = forecast_at(model, known, cutoff, horizon=7).join(
+            out = forecast_at(model, known, cutoff, horizon=7)
+            whole = whole and is_whole(out, products, cutoff, 7)
+            out = out.join(
                 known.select("series_id", "date", "sales", "closed"), on=["series_id", "date"]).filter(~pl.col("closed"))
             real += out["sales"].to_list()
             guess += out["p50"].to_list()
-        scores[model.name] = wape(real, guess)
+        scores[model.name] = wape(real, guess) if whole else None
     return scores
 
 
@@ -88,7 +100,7 @@ def run_week(models: list[Forecaster], sales: pl.DataFrame, folder: Path = PUBLI
     state = read_state(folder)
     weeks = state["weeks"]
     today = date.fromisoformat(weeks[-1]["today"]) + timedelta(days=7) if weeks else REPLAY_START
-    if today + timedelta(days=7) > sales["date"].max():
+    if today + timedelta(days=HORIZON) > sales["date"].max():  # a whole forecast needs that much calendar
         return {**state, "finished": True}
     known = sales.filter(pl.col("date") <= today)
     if issues := sales_data.problems(known):
@@ -109,15 +121,16 @@ def run_week(models: list[Forecaster], sales: pl.DataFrame, folder: Path = PUBLI
     scores = compare(models, known, today)
     names = {m.name: m for m in models}
     champion = state["champion"] if state["champion"] in names else models[0].name
-    best = min(scores, key=lambda n: scores[n] if np.isfinite(scores[n]) else np.inf)
-    if promote(scores[champion], scores[best]):
+    miss = {name: np.inf if score is None or not np.isfinite(score) else score for name, score in scores.items()}
+    best = min(miss, key=miss.get)
+    if promote(miss[champion], miss[best]):
         champion = best
     week |= {"scores": scores, "champion": champion, "promoted": champion != state["champion"] and bool(weeks)}
 
     # Passing all the data is safe: forecast_at gives a model only the past, plus the future calendar.
     forecast = forecast_at(names[champion], sales, today, HORIZON)
-    if forecast.height < sales["series_id"].n_unique():
-        raise ValueError("The forecast is empty, nothing published")
+    if not is_whole(forecast, sales["series_id"].unique().to_list(), today, HORIZON):
+        raise ValueError("The forecast is not whole, nothing published")
     new = {**state, "champion": champion, "weeks": [*weeks, week], "published_at": datetime.now(UTC).isoformat(timespec="seconds")}
     publish(folder, new, forecast, known)
     return new
@@ -137,7 +150,12 @@ def publish(folder: Path, state: dict, forecast: pl.DataFrame, known: pl.DataFra
         old = folder.with_name(f".old-{folder.name}")
         if folder.exists():
             os.replace(folder, old)
-        os.replace(fresh, folder)
+        try:
+            os.replace(fresh, folder)
+        except OSError:
+            if old.exists():
+                os.replace(old, folder)
+            raise
         shutil.rmtree(old, ignore_errors=True)
     finally:
         shutil.rmtree(fresh, ignore_errors=True)
@@ -154,7 +172,7 @@ def log_to_mlflow(state: dict) -> None:
     with mlflow.start_run(run_name=week["today"]):
         mlflow.log_param("champion", week["champion"])
         for name, value in week["scores"].items():
-            mlflow.log_metric(f"wape {name}".replace("+", "plus"), value)
+            mlflow.log_metric(f"wape {name}".replace("+", "plus"), float("nan") if value is None else value)
 
 
 def default_models() -> list[Forecaster]:

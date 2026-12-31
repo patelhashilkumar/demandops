@@ -101,7 +101,7 @@ function showStock(ahead) {
 	const cost = (id) => Math.min(99, Math.max(1, Number($(id).value) || 1));
 	const share = targetShare(cost("little"), cost("much"));
 	const { expected, stock } = suggestStock(ahead.slice(0, DAYS_TO_STOCK), share);
-	$("advice").textContent = `Stock ${stock}. Expected sales are ${expected}.`;
+	$("advice").textContent = `Stock ${stock}. The middle forecast adds up to ${expected}.`;
 	$("formula").textContent =
 		`Cover ${percent(share)} of the possible demand, because ${cost("little")} ÷ (${cost("little")} + ${cost("much")}) = ${percent(share)}. ` +
 		"Stock = the 7 middle forecasts added up, plus the square root of the 7 squared daily safety amounts. The forecast range ends at 90%, so covering more than that is not possible here.";
@@ -134,7 +134,7 @@ function showWeeks({ weeks, alerts, champion, published_at: published }, isSaved
 				week.wape === undefined ? "" : percent(week.wape),
 				week.coverage === undefined ? "" : percent(week.coverage),
 				week.champion + (week.promoted ? " (new)" : ""),
-				...names.map((name) => percent(week.scores[name])),
+				...names.map((name) => (week.scores[name] === null ? "not whole" : percent(week.scores[name]))),
 			]),
 		),
 	);

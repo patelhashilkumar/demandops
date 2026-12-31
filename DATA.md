@@ -6,7 +6,7 @@ The plan suggested M5. M5 needs a Kaggle account and its competition terms to be
 
 ## What was done to it
 
-- Cancelled orders, price corrections and lines without a real product were removed. December 2010 is in both sheets, so it is taken from one.
+- Price corrections, lines without a real product, and sales cancelled on the same day were removed. A sale that was cancelled on a later day stays, because nobody could have known. December 2010 is in both sheets, so it is taken from one.
 - Lines were added up to daily sales. A day with no line counts as zero sales.
 - 100 products were picked by their sales before 2011, so the test period had no say: 34 fast, 33 slow and 33 on-off sellers. The random choice is fixed.
 - Saturdays, English bank holidays and Christmas week are marked as closed. Scores ignore them, because a zero on a closed day is easy.
@@ -18,9 +18,9 @@ The plan suggested M5. M5 needs a Kaggle account and its competition terms to be
 
 ## Three facts that matter for forecasting
 
-1. **Most products sell nothing on most days.** On-off sellers have no sale on 86% of open days, and slow sellers on 56%. A single number such as WAPE behaves badly there, so MASE is shown next to it.
-2. **A few big orders decide everything.** For the middle product, one day holds 5.2% of two years of sales. The largest day is 3,200 items; the middle day with a sale is 12. No model sees those orders coming.
-3. **Christmas is most of the season.** November 2010 sold 2.6 times as much as February 2011. The shop is closed on every Saturday.
+1. **Most products sell nothing on most days.** On-off sellers have no sale on 84% of open days, and slow sellers on 55%. A single number such as WAPE behaves badly there, so MASE is shown next to it.
+2. **A few big orders decide everything.** For the middle product, one day holds 5.9% of two years of sales. The largest day is 3,200 items; the middle day with a sale is 12. No model sees those orders coming.
+3. **Christmas is most of the season.** November 2010 sold 2.4 times as much as February 2011. The shop is closed on every Saturday.
 
 The numbers come from `python -m scripts.explore`, saved in [`results/data.json`](results/data.json).
 

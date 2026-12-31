@@ -12,17 +12,17 @@ Only just. Chronos-2, a model that was trained on other people's data and never 
 
 | Model | Miss as a share of sales (WAPE) | MASE | Days inside the 80% range | Seconds per 100 products |
 | --- | --- | --- | --- | --- |
-| Same weekday last week | 125% | 0.69 | 81% | 0.1 |
-| LightGBM | 85% | 0.45 | 85% | 1.4 |
-| Chronos-2 | 84% | 0.45 | 75% | 3.1 |
-| Chronos-2 with extra columns | 84% | 0.45 | 74% | 15.4 |
+| Same weekday last week | 123% | 0.83 | 80% | 0.1 |
+| LightGBM | 85% | 0.55 | 80% | 1.7 |
+| Chronos-2 | 84% | 0.55 | 72% | 3.4 |
+| Chronos-2 with extra columns | 84% | 0.55 | 74% | 16.0 |
 
 100 products, four weeks ahead, six past periods from January to June 2011, tested in time order. Lower WAPE and MASE are better. The range should hold 80% of days. Source: [`results/models.json`](results/models.json).
 
 What I take from it:
 
 - **A gap of one point is not a win.** The weekly job asks a challenger to be at least 2% better before it replaces the champion.
-- **LightGBM has the more honest range.** Chronos-2 is too sure of itself: its 80% range held 75% of days.
+- **LightGBM has the more honest range.** Chronos-2 is too sure of itself: its 80% range held 72% of days, while LightGBM's held 80%.
 - **Extra columns were not worth it.** Price and closed days made Chronos-2 five times slower for no real gain.
 - **Chronos-2 may have seen this shop before.** A [later paper](https://arxiv.org/html/2612.44281v1) whose training list closely follows that of the first Chronos includes both UCI retail datasets. I could not confirm this for Chronos-2. If it is true, its score here is too good.
 
@@ -35,9 +35,9 @@ one more week of sales > check > score last week's forecast > has a product grou
 
 GitHub Actions runs this each Monday and commits the result to `published/`. The page reads those files directly with DuckDB in the browser, so there is no server. If GitHub cannot be reached, the page uses its own saved copy.
 
-The sales are from 2009 to 2011, so this is a **replay**: each real week moves the shop one week forward. It began on 12 June 2011 and has data for about 21 more weeks.
+The sales are from 2009 to 2011, so this is a **replay**: each real week moves the shop one week forward. It began on 12 June 2011 and ends in November 2011, after 17 more weeks.
 
-**Does the alarm work?** Replaying 20 normal weeks gave 1 false alarm. When I cut the sales of all fast sellers by 40%, the alarm came after 4 weeks. I tried twelve ways of measuring a shift and chose this one after seeing those results, so expect it to do a little worse on new data. Source: [`results/drift.json`](results/drift.json).
+**Does the alarm work?** Replaying 20 normal weeks gave a false alarm in 2 of them. When I cut the sales of all fast sellers by 40%, the alarm came after 3 weeks. I tried twelve ways of measuring a shift and chose this one after seeing those results, so expect it to do a little worse on new data. Source: [`results/drift.json`](results/drift.json).
 
 **How much to stock?** Decide what running out costs compared with an unsold item. With 3 to 1, cover 3 ÷ (3 + 1) = 75% of possible demand. The stock is the sum of the 7 middle forecasts, plus the square root of the 7 squared daily safety amounts.
 
@@ -45,11 +45,15 @@ The sales are from 2009 to 2011, so this is a **replay**: each real week moves t
 
 All three are from the forecast of 11 July to 7 August 2011 ([`results/failures.json`](results/failures.json)).
 
-1. **Big orders.** On 4 August someone bought 624 "Red toadstool led night light". The forecast was 17, and the top of the range was 106.
-2. **Rare sellers look dead.** For 15 products the forecast added up to about zero, but 284 were sold. 137 of those were one item, a grasshopper wall clock.
-3. **The range is too narrow.** It should hold 80% of days and held 71%, so the stock suggestion is a little low.
+1. **Big orders.** On 4 August someone bought 624 "Red toadstool led night light". The forecast was 18, and the top of the range was 127.
+2. **Rare sellers look dead.** For 15 products the forecast added up to about zero, but 518 were sold. 227 of those were one item, a pink stitched wall clock. For the same reason, the middle forecasts added up are lower than average sales.
+3. **The range is too narrow.** It should hold 80% of days and held 75%, so the stock suggestion is a little low.
 
 Also not handled: a new product with no history, and prices planned for the future (the last known price is used).
+
+## A leak that a review found
+
+The first version removed every sale that was later cancelled, even when the cancellation came weeks after. That let the future change the past. An independent review of the code found it. Now a cancellation only counts on the day of the sale itself, all results were measured again, and the ranking of the models did not change.
 
 ## Run it
 

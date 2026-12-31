@@ -14,7 +14,7 @@ export function demandAt(share, { p10, p50, p90 }) {
 	return s <= 0.5 ? p10 + ((s - 0.1) / 0.4) * (p50 - p10) : p50 + ((s - 0.5) / 0.4) * (p90 - p50);
 }
 
-/** Total expected demand for the days, plus one safety amount. Good and bad days partly cancel out. */
+/** The middle forecasts added up, plus one safety amount. That sum is below the average sales of rare sellers. Good and bad days partly cancel out. */
 export function suggestStock(days, share) {
 	const expected = days.reduce((sum, day) => sum + day.p50, 0);
 	const extra = Math.sqrt(days.reduce((sum, day) => sum + (demandAt(share, day) - day.p50) ** 2, 0));

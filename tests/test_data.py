@@ -19,11 +19,24 @@ def test_fees_free_items_and_repeats_are_dropped():
     assert out["Quantity"].to_list() == [5]
 
 
-def test_a_cancelled_order_is_not_a_sale():
+def test_a_sale_cancelled_the_same_day_is_not_a_sale():
     out = data.clean(lines(
         line(qty=74215, invoice="1"), line(qty=-74215, invoice="C2", hour=10),  # cancelled an hour later
-        line(qty=5, invoice="3"), line(qty=5, invoice="4", day=2), line(qty=-5, invoice="C5", day=3)))
-    assert out["Quantity"].to_list() == [5]  # two orders of 5, one of them sent back
+        line(qty=5, invoice="3"), line(qty=5, invoice="4", hour=11), line(qty=-5, invoice="C5", hour=12)))
+    assert out["InvoiceDate"].dt.hour().to_list() == [9]  # two orders of 5, the later one sent back
+
+
+def test_a_later_cancellation_never_changes_the_past():
+    first = [line(qty=5, invoice="1", day=1), line(qty=7, invoice="2", day=2)]
+    later = [line(qty=-5, invoice="C3", day=9), line(qty=5, invoice="4", day=12)]
+    now = data.clean(lines(*first))
+    then = data.clean(lines(*first, *later)).filter(pl.col("date") <= date(2011, 3, 2))
+    assert then.equals(now)
+
+
+def test_a_cancellation_does_not_remove_a_sale_made_after_it():
+    out = data.clean(lines(line(qty=-5, invoice="C1", hour=9), line(qty=5, invoice="2", hour=12)))
+    assert out["Quantity"].to_list() == [5]
 
 
 def test_days_without_a_sale_become_zero_and_keep_the_last_price():

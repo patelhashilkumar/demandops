@@ -53,18 +53,26 @@ def read_lines(path: Path = ZIP) -> pl.DataFrame:
 
 
 def clean(lines: pl.DataFrame) -> pl.DataFrame:
-    """Drops repeated lines, fees and postage, and every sale that was later cancelled in full."""
+    """Drops repeated lines, fees and postage, and sales that were cancelled later on the same day.
+
+    An order that was cancelled on another day stays: on the day itself it was real demand, and nobody could have
+    known. Taking it out would let the future change the past.
+    """
     lines = lines.unique(maintain_order=True).filter(
         pl.col("StockCode").str.contains(r"^\d{5}"), pl.col("Price") > 0,
     ).with_columns(
         pl.col("InvoiceDate").dt.date().alias("date"), pl.col("Quantity").abs().alias("size"),
         pl.col("StockCode").str.to_uppercase().alias("series_id"),
-    )
-    same = ["Customer ID", "series_id", "size"]
-    turn = pl.int_range(pl.len()).over(same).alias("turn")
-    sold = lines.filter(pl.col("Quantity") > 0).sort("InvoiceDate", descending=True).with_columns(turn)
-    back = lines.filter(pl.col("Quantity") < 0, pl.col("Customer ID").is_not_null()).with_columns(turn)
-    return sold.join(back.select([*same, "turn"]), on=[*same, "turn"], how="anti").sort("InvoiceDate")
+    ).with_row_index("row")
+    same = ["Customer ID", "series_id", "size", "date"]
+    back = lines.filter(pl.col("Quantity") < 0, pl.col("Customer ID").is_not_null()).sort("InvoiceDate")
+    sold = lines.filter(pl.col("Quantity") > 0).sort("InvoiceDate")
+    pairs = back.select([*same, "InvoiceDate"]).join(sold.select([*same, "InvoiceDate", "row"]), on=same, suffix="_sold")
+    gone: set[int] = set()
+    for _, group in pairs.filter(pl.col("InvoiceDate_sold") <= pl.col("InvoiceDate")).group_by([*same, "InvoiceDate"], maintain_order=True):
+        # Each cancellation takes back the latest sale before it that is still there.
+        gone |= set([r for r in group.sort("InvoiceDate_sold", descending=True)["row"].unique(maintain_order=True) if r not in gone][:1])
+    return sold.filter(~pl.col("row").is_in(list(gone))).drop("row")
 
 
 def to_daily(sold: pl.DataFrame) -> pl.DataFrame:

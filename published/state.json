@@ -4,77 +4,77 @@
   {
    "today": "2011-06-12",
    "scores": {
-    "Same weekday last week": 1.22908493068789,
-    "LightGBM": 0.8134917621825162,
-    "Chronos-2 with extra columns": 0.7886751486921874
+    "Same weekday last week": 1.2374508798906543,
+    "LightGBM": 0.8129123199064204,
+    "Chronos-2 with extra columns": 0.7949922111736349
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
   },
   {
    "today": "2011-06-19",
-   "wape": 0.8106258505390809,
-   "coverage": 0.7016666666666667,
+   "wape": 0.8128307400825981,
+   "coverage": 0.705,
    "shift": {
-    "fast": 0.0697270077925835,
-    "on-off": 0.19830682480459977,
-    "slow": -0.2680338325971833
+    "fast": 0.13057053358647247,
+    "on-off": 0.22286322896237903,
+    "slow": -0.3534337625488515
    },
    "scores": {
-    "Same weekday last week": 1.1827935703539472,
-    "LightGBM": 0.8247036570399177,
-    "Chronos-2 with extra columns": 0.7961510042664732
+    "Same weekday last week": 1.2591063990912532,
+    "LightGBM": 0.8158709579513674,
+    "Chronos-2 with extra columns": 0.7964645761580392
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
   },
   {
    "today": "2011-06-26",
-   "wape": 0.871506425246767,
-   "coverage": 0.69,
+   "wape": 0.8737061247640886,
+   "coverage": 0.7016666666666667,
    "shift": {
-    "fast": 0.0817226576789174,
-    "on-off": 0.15150333367301644,
-    "slow": -0.23322599135193384
+    "fast": 0.09162136785223574,
+    "on-off": 0.1931134153019579,
+    "slow": -0.28473478315419365
    },
    "scores": {
-    "Same weekday last week": 1.1885792243227442,
-    "LightGBM": 0.8326271277298507,
-    "Chronos-2 with extra columns": 0.810361367335412
+    "Same weekday last week": 1.2144550208811469,
+    "LightGBM": 0.8316945024926575,
+    "Chronos-2 with extra columns": 0.8121720829696094
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
   },
   {
    "today": "2011-07-03",
-   "wape": 0.927455230693256,
-   "coverage": 0.6633333333333333,
+   "wape": 0.9419189540181948,
+   "coverage": 0.65,
    "shift": {
-    "fast": -0.041468754471156166,
-    "on-off": 0.10968868404146337,
-    "slow": -0.0682199295703072
+    "fast": -0.021713042764818363,
+    "on-off": 0.12451894497780988,
+    "slow": -0.10280590221299152
    },
    "scores": {
-    "Same weekday last week": 1.2325091473555827,
-    "LightGBM": 0.8594395243594116,
-    "Chronos-2 with extra columns": 0.8266260324518062
+    "Same weekday last week": 1.2360169345678587,
+    "LightGBM": 0.8658702289752261,
+    "Chronos-2 with extra columns": 0.8381418375269466
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
   },
   {
    "today": "2011-07-10",
-   "wape": 0.8442141543498154,
+   "wape": 0.8448891475702253,
    "coverage": 0.65,
    "shift": {
-    "fast": -0.06414836112843156,
-    "on-off": 0.1322227250326075,
-    "slow": -0.06807436390417594
+    "fast": -0.06987642158056809,
+    "on-off": 0.15682740791361516,
+    "slow": -0.08695098633304706
    },
    "scores": {
-    "Same weekday last week": 1.244929684393189,
-    "LightGBM": 0.8876237326659272,
-    "Chronos-2 with extra columns": 0.8588966835262719
+    "Same weekday last week": 1.3001542668817054,
+    "LightGBM": 0.894775130000072,
+    "Chronos-2 with extra columns": 0.8671975846432192
    },
    "champion": "Chronos-2 with extra columns",
    "promoted": false
@@ -85,8 +85,14 @@
    "today": "2011-06-19",
    "group": "slow",
    "kind": "inputs",
-   "change": -0.268
+   "change": -0.353
+  },
+  {
+   "today": "2011-06-26",
+   "group": "slow",
+   "kind": "inputs",
+   "change": -0.285
   }
  ],
- "published_at": "2026-12-31T04:57:57+00:00"
+ "published_at": "2026-12-31T06:29:18+00:00"
 }
