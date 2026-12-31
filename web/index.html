@@ -5,32 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemandOps: do new forecasting models beat the old ones?</title>
 <meta name="description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
+<meta name="theme-color" content="#7cc9f4">
+<meta property="og:title" content="DemandOps">
+<meta property="og:description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<header class="top">
+<a class="brand" href="./">DemandOps</a>
+<nav aria-label="Page"><a href="#ahead">Forecast</a><a href="#stocking">Stock</a><a href="#weekly">Weekly scores</a><a href="https://github.com/patelhashilkumar/demandops">GitHub</a></nav>
+</header>
 <main>
-<header>
+<section class="yard">
+<div id="stage" aria-hidden="true"></div>
+<div class="pitch">
 <h1>Do new forecasting models beat the old ones?</h1>
 <p>Every week this forecast scores itself on 100 real products, lets three models compete, and changes model only when a new one wins.</p>
+</div>
+<div class="dock">
 <p id="status" role="status">Loading the latest forecast…</p>
-</header>
-<section aria-labelledby="pick">
+<div class="days" id="days" hidden>
+<button id="play" type="button">Pause</button>
+<label><span id="day">Day 1</span><input id="when" type="range" min="0" max="27" value="0" step="1"></label>
+<p id="unit"></p>
+</div>
+</div>
+<div id="tag" hidden></div>
+</section>
+
+<section class="answer">
+<h2>Only just</h2>
+<p>A new model that was trained on other people's data is level with one that learned from this shop. Both miss by a third less than the simplest rule.</p>
+<ul>
+<li style="--v:123"><span>Same weekday last week</span><b>123%</b></li>
+<li style="--v:85"><span>LightGBM, trained on this shop</span><b>85%</b></li>
+<li style="--v:84"><span>Chronos-2, never trained on it</span><b>84%</b></li>
+</ul>
+<p class="soft">The miss as a share of sales, over six past periods of four weeks. Lower is better.</p>
+</section>
+
+<section class="ahead" id="ahead" aria-labelledby="pick">
 <h2 id="pick">Four weeks ahead</h2>
 <label for="product">Product</label>
 <select id="product" disabled></select>
 <div id="chart" class="plot"></div>
 <p class="soft" id="legend"><span class="key actual"></span> sold <span class="key middle"></span> forecast <span class="key range"></span> the range that should hold 8 days in 10</p>
 </section>
-<section aria-labelledby="stock">
+
+<section class="stocking" id="stocking" aria-labelledby="stock">
+<div>
 <h2 id="stock">How much to stock for the next 7 days</h2>
 <div class="row">
 <label>Running out costs <input id="little" type="number" min="1" max="99" value="3" inputmode="numeric"></label>
 <label>for every <input id="much" type="number" min="1" max="99" value="1" inputmode="numeric"> that an unsold item costs</label>
 </div>
+</div>
+<div class="slip">
+<p id="for"></p>
 <p id="advice" class="big" role="status"></p>
 <p class="soft" id="formula"></p>
+</div>
 </section>
-<section aria-labelledby="week">
+
+<section class="weekly" id="weekly" aria-labelledby="week">
 <h2 id="week">Week by week</h2>
 <div id="accuracy" class="plot"></div>
 <p class="soft">The miss as a share of sales (WAPE), for the forecast that was live. Lower is better.</p>
@@ -38,11 +76,20 @@
 <h3>Alerts</h3>
 <ul id="alerts"></ul>
 </section>
+</main>
 <footer>
 <p>Data: <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. A UK online gift shop, 2009 to 2011. The project replays it, one week at a time.</p>
 <p><a href="https://github.com/patelhashilkumar/demandops">Source code and results</a></p>
+<nav class="more" aria-label="More projects">
+<span>More projects</span>
+<a href="https://fundfacts.your-people.workers.dev">FundFacts</a>
+<a href="https://modelgate.your-people.workers.dev">ModelGate</a>
+<a href="https://ordertuner.your-people.workers.dev">OrderTuner</a>
+<a href="https://bolseva.your-people.workers.dev">BolSeva</a>
+<a href="https://injectlab.your-people.workers.dev">InjectLab</a>
+<a href="https://signbridge.your-people.workers.dev">SignBridge</a>
+</nav>
 </footer>
-</main>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

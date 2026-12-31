@@ -7,6 +7,7 @@ const FILES = ["state.json", "products.json", "forecast.parquet", "recent.parque
 const DAYS_TO_STOCK = 7;
 const DAYS_SHOWN = 56;
 const STALE_DAYS = 10;
+const DAY_MS = 1100;
 const SVG = "http://www.w3.org/2000/svg";
 const HEIGHT = 240;
 const PAD = { top: 10, right: 8, bottom: 24, left: 40 };
@@ -149,6 +150,51 @@ function showWeeks({ weeks, alerts, champion, published_at: published }, isSaved
 	);
 }
 
+/** The boxes at the top of the page, and the day they show. */
+async function showYard(rows, list, names, onPick) {
+	const { openYard } = await import("./yard.js");
+	const dates = [...new Set(rows.map((row) => row.date))];
+	const days = Map.groupBy(rows, (row) => row.id);
+	const products = list.map(({ id }) => ({ id, name: names[id] ?? id, days: (days.get(id) ?? []).map((row) => row.p50) }));
+	const when = $("when");
+	const tag = $("tag");
+	const yard = openYard($("stage"), products, {
+		onPick,
+		onHover(product, event) {
+			tag.hidden = !product;
+			if (!product) return;
+			tag.textContent = `${product.name}: ${Math.round(product.days[when.value])} forecast`;
+			tag.style.translate = `${Math.min(event.clientX + 14, innerWidth - 270)}px ${event.pageY + 14}px`;
+		},
+	});
+	const show = () => {
+		yard.show(Number(when.value));
+		$("day").textContent = new Date(dates[when.value]).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+	};
+	let isPlaying = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const name = () => ($("play").textContent = isPlaying ? "Pause" : "Play");
+	when.max = String(dates.length - 1);
+	when.addEventListener("input", () => {
+		isPlaying = false;
+		name();
+		show();
+	});
+	$("play").addEventListener("click", () => {
+		isPlaying = !isPlaying;
+		name();
+	});
+	setInterval(() => {
+		if (!isPlaying || document.hidden) return;
+		when.value = String((Number(when.value) + 1) % dates.length);
+		show();
+	}, DAY_MS);
+	name();
+	show();
+	$("unit").textContent = `100 products, one stack each. One box is ${yard.unit} items. Pick a stack to see its forecast.`;
+	$("days").hidden = false;
+	return yard;
+}
+
 async function main() {
 	let isSaved = false;
 	const files = await getFiles(LIVE).catch(() => {
@@ -173,8 +219,11 @@ async function main() {
 		return rows;
 	};
 	let ahead = [];
+	let yard;
 	const update = async () => {
 		const id = select.value;
+		yard?.pick(id);
+		$("for").textContent = files.products[id] ?? id;
 		const past = await find(`SELECT epoch_ms(date)::DOUBLE AS date, sales FROM 'recent.parquet' WHERE series_id = ? ORDER BY date`, id);
 		ahead = await find(`SELECT epoch_ms(date)::DOUBLE AS date, p10, p50, p90 FROM 'forecast.parquet' WHERE series_id = ? ORDER BY date`, id);
 		showProduct(files.products[id] ?? id, past.slice(-DAYS_SHOWN), ahead);
@@ -187,6 +236,12 @@ async function main() {
 	select.value = list.find((item) => item.group === "fast").id;
 	select.disabled = false;
 	await update();
+	yard = await showYard(await read(`SELECT series_id AS id, epoch_ms(date)::DOUBLE AS date, p50 FROM 'forecast.parquet' ORDER BY date`), list, files.products, (id) => {
+		select.value = id;
+		void update();
+		$("ahead").scrollIntoView();
+	}).catch((error) => console.warn("No 3D picture here", error)); // the rest of the page works without it
+	yard?.pick(select.value);
 	addEventListener("resize", () => {
 		showWeeks(files.state, isSaved);
 		void update();

@@ -1,10 +1,28 @@
+<div align="center">
+
+<a href="https://demandops.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A yard of cardboard boxes, one stack for each product, rising and falling with the daily forecast"></a>
+
 # DemandOps
 
-A retail forecast that scores itself every week and only changes model when a new one wins.
+**A retail forecast that scores itself every week and only changes model when a new one wins.**
 
-**Live:** https://demandops.your-people.workers.dev (no login)
+<a href="https://demandops.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-2a7fb8?style=for-the-badge"></a>
 
-![The dashboard: a four-week forecast, a stock suggestion and weekly scores](docs/screenshot.png)
+<a href="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml"><img alt="Tests" src="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml/badge.svg"></a>
+<img alt="models: LightGBM, Chronos-2" src="https://img.shields.io/badge/models-LightGBM%2C%20Chronos--2-2a7fb8">
+<img alt="runs on: GitHub Actions, weekly" src="https://img.shields.io/badge/runs%20on-GitHub%20Actions%2C%20weekly-2a7fb8">
+<img alt="tests: 34 + 4" src="https://img.shields.io/badge/tests-34%20%2B%204-2a7fb8">
+<img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-555">
+
+<a href="#what-happens-every-week">What happens every week</a> &nbsp;•&nbsp; <a href="#what-fails">What fails</a> &nbsp;•&nbsp; <a href="#run-it">Run it</a>
+
+</div>
+
+| **84% against 85%** | **123%** | **2 of 20** |
+| :---: | :---: | :---: |
+| miss for the new model and the old one: a tie | miss for the simplest rule | normal weeks gave a false alarm |
+
+The boxes on the site are the forecast itself: one stack for each of the 100 products, and its height is that day's number.
 
 ## Do new forecasting models beat the old ones?
 
@@ -28,9 +46,14 @@ What I take from it:
 
 ## What happens every week
 
-```text
-one more week of sales > check > score last week's forecast > has a product group shifted?
-   > compare three models on the last four weeks > promote only a clear winner > publish
+```mermaid
+flowchart LR
+  A[One more week of sales] --> B[Check the data] --> C[Score last week's forecast] --> D{Has a group shifted?}
+  D --> E[Compare three models on the last four weeks] --> F{Clear winner?}
+  F -->|yes| G[Change the champion]
+  F -->|no| H[Keep it]
+  G --> I[Publish]
+  H --> I
 ```
 
 GitHub Actions runs this each Monday and commits the result to `published/`. The page reads those files directly with DuckDB in the browser, so there is no server. If GitHub cannot be reached, the page uses its own saved copy.
@@ -67,12 +90,29 @@ PYTHONPATH=src uv run --extra foundation python -m scripts.measure   # repeat ev
 
 The other commands are in [AGENTS.md](AGENTS.md). [DATA.md](DATA.md) describes the data, and why the first dataset I had was thrown away.
 
-## Changes from the plan
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| [`src/`](src) | The models, the scores and the alarm |
+| [`scripts/`](scripts) | The weekly run and the measurements |
+| [`published/`](published) | The newest forecast, made by GitHub |
+| [`web/`](web) | The dashboard |
+| [`results/`](results) | Every number in this file |
+
+<details>
+<summary><b>Changes from the plan</b></summary>
 
 - M5 needs a person to accept Kaggle's terms, so the open UCI data is used.
 - Results are committed to this repository and not to a Hugging Face Dataset, because that needs an account token.
 - Only one foundation model is compared.
 
+</details>
+
 ## Credits
 
-Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT.
+Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Big Shoulders Stencil and Barlow (OFL). 3D scene: [three.js](https://threejs.org) (MIT).
+
+---
+
+**More projects:** [FundFacts](https://github.com/patelhashilkumar/fundfacts) · [ModelGate](https://github.com/patelhashilkumar/modelgate) · [OrderTuner](https://github.com/patelhashilkumar/ordertuner) · [BolSeva](https://github.com/patelhashilkumar/bolseva) · [InjectLab](https://github.com/patelhashilkumar/injectlab) · [SignBridge](https://github.com/patelhashilkumar/signbridge)
