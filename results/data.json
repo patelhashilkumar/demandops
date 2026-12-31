@@ -1,0 +1,16 @@
+{
+ "products": 100,
+ "first_day": "2009-12-01",
+ "last_day": "2011-12-09",
+ "zero_days_share": {
+  "fast": 0.172,
+  "slow": 0.563,
+  "on-off": 0.859
+ },
+ "november_2010_vs_february_2011": 2.64,
+ "median_sale_day": 12.0,
+ "largest_sale_day": 3200.0,
+ "median_share_of_all_sales_on_one_day": 0.052,
+ "closed_days_share": 0.184,
+ "closed_saturdays": 1.0
+}

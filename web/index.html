@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemandOps: do new forecasting models beat the old ones?</title>
+<meta name="description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Do new forecasting models beat the old ones?</h1>
+<p>Every week this forecast scores itself on 100 real products, lets three models compete, and changes model only when a new one wins.</p>
+<p id="status" role="status">Loading the latest forecast…</p>
+</header>
+<section aria-labelledby="pick">
+<h2 id="pick">Four weeks ahead</h2>
+<label for="product">Product</label>
+<select id="product" disabled></select>
+<div id="chart" class="plot"></div>
+<p class="soft" id="legend"><span class="key actual"></span> sold <span class="key middle"></span> forecast <span class="key range"></span> the range that should hold 8 days in 10</p>
+</section>
+<section aria-labelledby="stock">
+<h2 id="stock">How much to stock for the next 7 days</h2>
+<div class="row">
+<label>Running out costs <input id="little" type="number" min="1" max="99" value="3" inputmode="numeric"></label>
+<label>for every <input id="much" type="number" min="1" max="99" value="1" inputmode="numeric"> that an unsold item costs</label>
+</div>
+<p id="advice" class="big" role="status"></p>
+<p class="soft" id="formula"></p>
+</section>
+<section aria-labelledby="week">
+<h2 id="week">Week by week</h2>
+<div id="accuracy" class="plot"></div>
+<p class="soft">The miss as a share of sales (WAPE), for the forecast that was live. Lower is better.</p>
+<div class="scroll"><table id="weeks"></table></div>
+<h3>Alerts</h3>
+<ul id="alerts"></ul>
+</section>
+<footer>
+<p>Data: <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. A UK online gift shop, 2009 to 2011. The project replays it, one week at a time.</p>
+<p><a href="https://github.com/patelhashilkumar/demandops">Source code and results</a></p>
+</footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

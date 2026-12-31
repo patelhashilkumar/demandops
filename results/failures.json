@@ -1,0 +1,25 @@
+{
+ "forecast_from": "2011-07-11",
+ "to": "2011-08-07",
+ "worst_day": {
+  "product": "Red toadstool led night light",
+  "date": "2011-08-04",
+  "sold": 624.0,
+  "forecast": 16.7,
+  "top_of_range": 105.7
+ },
+ "most_over": {
+  "product": "Red gingham rose jewellery box",
+  "sold": 142.0,
+  "forecast": 232.7
+ },
+ "forecast_nothing_but_sold": {
+  "products": 15,
+  "items": 284.0,
+  "largest": {
+   "product": "Grass hopper wooden wall clock",
+   "sold": 137.0
+  }
+ },
+ "days_inside_the_80_percent_range": 0.709
+}

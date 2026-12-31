@@ -1,0 +1,28 @@
+name: Weekly forecast
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: weekly
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen --extra foundation
+      # One more week of the replay: score, look for shifts, compare the models, publish.
+      - run: uv run --extra foundation python -m demandops.ops --weeks 1
+        env: { PYTHONPATH: src }
+      - name: Save the new forecast
+        run: |
+          git add published
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: weekly forecast"
+          git push

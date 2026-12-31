@@ -1,0 +1,47 @@
+[project]
+name = "demandops"
+version = "1.0.0"
+description = "A self-running retail forecast that only promotes a new model when it wins"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+    "fastexcel>=0.22.0",
+    "holidays>=0.111",
+    "lightgbm>=4.7.0",
+    "mlflow-skinny>=3.19.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "pandera[polars]>=0.37.1",
+    "polars>=2.2.0",
+    "pyarrow>=27.0.0",
+    "scikit-learn>=1.9.1",
+]
+
+[project.optional-dependencies]
+foundation = [
+    "chronos-forecasting>=3.0.0",
+    "torch>=2.9",
+]
+
+# The CPU build is enough and ten times smaller.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 110
+
+[dependency-groups]
+dev = [
+    "matplotlib>=3.11.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

@@ -1,0 +1,18 @@
+{
+ "weeks_replayed": 20,
+ "false_alarms_in_normal_weeks": [
+  {
+   "today": "2011-06-19",
+   "group": "slow",
+   "kind": "inputs",
+   "change": -0.268
+  }
+ ],
+ "weeks_with_a_false_alarm": 1,
+ "planted": {
+  "what": "Sales of every fast seller fall by 40%",
+  "after": "2011-08-07"
+ },
+ "weeks_to_first_alert": 4,
+ "note": "Twelve ways of measuring the shift were tried. This one was picked after seeing these results, so expect it to do somewhat worse on new data."
+}
