@@ -1,6 +1,8 @@
 """DemandOps: fronts and sides of cardboard boxes, as pictures for the live 3D scene."""
-from kit import *
 import random
+
+from kit import *
+
 s = fresh(512, 288, 96, look="AgX - Medium High Contrast")
 world("#ffffff", 0.75)
 area((-6, -9, 9), (0, 0, 0), 5, 900)
