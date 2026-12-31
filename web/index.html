@@ -5,33 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemandOps: do new forecasting models beat the old ones?</title>
 <meta name="description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
-<meta name="theme-color" content="#7cc9f4">
+<meta name="theme-color" content="#f6e3c4">
 <meta property="og:title" content="DemandOps">
 <meta property="og:description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<main>
+<section class="walk" id="walk">
+<div class="view">
+<div id="stage" aria-hidden="true"></div>
 <header class="top">
 <a class="brand" href="./">DemandOps</a>
 <nav aria-label="Page"><a href="#ahead">Forecast</a><a href="#stocking">Stock</a><a href="#weekly">Weekly scores</a><a href="https://github.com/patelhashilkumar/demandops">GitHub</a></nav>
 </header>
-<main>
-<section class="yard">
-<div id="stage" aria-hidden="true"></div>
 <div class="pitch">
 <h1>Do new forecasting models beat the old ones?</h1>
 <p>Every week this forecast scores itself on 100 real products, lets three models compete, and changes model only when a new one wins.</p>
 </div>
 <div class="dock">
-<p id="status" role="status">Loading the latest forecast…</p>
 <div class="days" id="days" hidden>
 <button id="play" type="button">Pause</button>
 <label><span id="day">Day 1</span><input id="when" type="range" min="0" max="27" value="0" step="1"></label>
 <p id="unit"></p>
 </div>
+<p id="status" role="status">Loading the latest forecast…</p>
 </div>
 <div id="tag" hidden></div>
+</div>
 </section>
 
 <section class="answer">

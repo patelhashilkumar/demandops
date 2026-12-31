@@ -19,3 +19,5 @@ mlruns/
 data/raw/
 .new-*/
 .old-*/
+scripts/scene/out/
+scripts/scene/venv/

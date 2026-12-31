@@ -1,17 +1,17 @@
 <div align="center">
 
-<a href="https://demandops.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A yard of cardboard boxes, one stack for each product, rising and falling with the daily forecast"></a>
+<a href="https://demandops.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A walk down a warehouse aisle, where the boxes on 100 shelves are the forecast for 100 products"></a>
 
 # DemandOps
 
 **A retail forecast that scores itself every week and only changes model when a new one wins.**
 
-<a href="https://demandops.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-2a7fb8?style=for-the-badge"></a>
+<a href="https://demandops.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-1d4fae?style=for-the-badge"></a>
 
 <a href="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml"><img alt="Tests" src="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml/badge.svg"></a>
-<img alt="models: LightGBM, Chronos-2" src="https://img.shields.io/badge/models-LightGBM%2C%20Chronos--2-2a7fb8">
-<img alt="runs on: GitHub Actions, weekly" src="https://img.shields.io/badge/runs%20on-GitHub%20Actions%2C%20weekly-2a7fb8">
-<img alt="tests: 34 + 4" src="https://img.shields.io/badge/tests-34%20%2B%204-2a7fb8">
+<img alt="models: LightGBM, Chronos-2" src="https://img.shields.io/badge/models-LightGBM%2C%20Chronos--2-1d4fae">
+<img alt="runs on: GitHub Actions, weekly" src="https://img.shields.io/badge/runs%20on-GitHub%20Actions%2C%20weekly-1d4fae">
+<img alt="tests: 34 + 7" src="https://img.shields.io/badge/tests-34%20%2B%207-1d4fae">
 <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-555">
 
 <a href="#what-happens-every-week">What happens every week</a> &nbsp;•&nbsp; <a href="#what-fails">What fails</a> &nbsp;•&nbsp; <a href="#run-it">Run it</a>
@@ -103,7 +103,7 @@ The other commands are in [AGENTS.md](AGENTS.md). [DATA.md](DATA.md) describes t
 
 ## Credits
 
-Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Big Shoulders Stencil and Barlow (OFL). 3D scene: [three.js](https://threejs.org) (MIT).
+Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Barlow and Barlow Condensed by Jeremy Tribby (OFL). The box pictures are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene). 3D scene: [three.js](https://threejs.org) (MIT).
 
 ---
 

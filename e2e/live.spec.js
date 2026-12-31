@@ -20,3 +20,12 @@ test("uses its saved copy when GitHub cannot be reached", async ({ page }) => {
 	await expect(page.getByLabel("Product")).toBeEnabled({ timeout: 45_000 });
 	await expect(page.locator("#status")).toContainText("copy saved with this page");
 });
+
+test("the headline stays when less motion is asked for", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await expect(page.locator("#walk.ready")).toBeVisible({ timeout: 45_000 });
+	await page.evaluate(() => scrollTo(0, 5));
+	await page.waitForTimeout(400);
+	expect(await page.locator(".pitch").evaluate((box) => getComputedStyle(box).opacity)).toBe("1");
+});

@@ -150,25 +150,32 @@ function showWeeks({ weeks, alerts, champion, published_at: published }, isSaved
 	);
 }
 
-/** The boxes at the top of the page, and the day they show. */
-async function showYard(rows, list, names, onPick) {
-	const { openYard } = await import("./yard.js");
+/** The warehouse at the top of the page, and the day it shows. */
+async function showAisle(rows, list, names, onPick) {
+	const { openAisle } = await import("./aisle.js");
 	const dates = [...new Set(rows.map((row) => row.date))];
 	const days = Map.groupBy(rows, (row) => row.id);
-	const products = list.map(({ id }) => ({ id, name: names[id] ?? id, days: (days.get(id) ?? []).map((row) => row.p50) }));
+	const products = list.map(({ id, group }) => ({ id, group, name: names[id] ?? id, days: (days.get(id) ?? []).map((row) => row.p50) }));
 	const when = $("when");
 	const tag = $("tag");
-	const yard = openYard($("stage"), products, {
+	const walk = $("walk");
+	const aisle = await openAisle($("stage"), products, {
 		onPick,
+		walked() {
+			const room = walk.offsetHeight - innerHeight;
+			const part = room > 1 ? Math.min(1, Math.max(0, scrollY / room)) : 0; // no way to walk when motion is off
+			walk.style.setProperty("--walked", part.toFixed(3));
+			return part;
+		},
 		onHover(product, event) {
 			tag.hidden = !product;
 			if (!product) return;
 			tag.textContent = `${product.name}: ${Math.round(product.days[when.value])} forecast`;
-			tag.style.translate = `${Math.min(event.clientX + 14, innerWidth - 270)}px ${event.pageY + 14}px`;
+			tag.style.translate = `${Math.min(event.clientX + 14, innerWidth - 270)}px ${event.clientY + 14}px`;
 		},
 	});
 	const show = () => {
-		yard.show(Number(when.value));
+		aisle.show(Number(when.value));
 		$("day").textContent = new Date(dates[when.value]).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 	};
 	let isPlaying = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -190,9 +197,10 @@ async function showYard(rows, list, names, onPick) {
 	}, DAY_MS);
 	name();
 	show();
-	$("unit").textContent = `100 products, one stack each. One box is ${yard.unit} items. Pick a stack to see its forecast.`;
+	$("unit").textContent = "100 products, one shelf each. A big box is 10 items, a small one is 1, and a full shelf means 89 or more. Pick a shelf to see its forecast.";
 	$("days").hidden = false;
-	return yard;
+	walk.classList.add("ready");
+	return aisle;
 }
 
 async function main() {
@@ -219,10 +227,10 @@ async function main() {
 		return rows;
 	};
 	let ahead = [];
-	let yard;
+	let aisle;
 	const update = async () => {
 		const id = select.value;
-		yard?.pick(id);
+		aisle?.pick(id);
 		$("for").textContent = files.products[id] ?? id;
 		const past = await find(`SELECT epoch_ms(date)::DOUBLE AS date, sales FROM 'recent.parquet' WHERE series_id = ? ORDER BY date`, id);
 		ahead = await find(`SELECT epoch_ms(date)::DOUBLE AS date, p10, p50, p90 FROM 'forecast.parquet' WHERE series_id = ? ORDER BY date`, id);
@@ -236,12 +244,15 @@ async function main() {
 	select.value = list.find((item) => item.group === "fast").id;
 	select.disabled = false;
 	await update();
-	yard = await showYard(await read(`SELECT series_id AS id, epoch_ms(date)::DOUBLE AS date, p50 FROM 'forecast.parquet' ORDER BY date`), list, files.products, (id) => {
+	aisle = await showAisle(await read(`SELECT series_id AS id, epoch_ms(date)::DOUBLE AS date, p50 FROM 'forecast.parquet' ORDER BY date`), list, files.products, (id) => {
 		select.value = id;
 		void update();
 		$("ahead").scrollIntoView();
-	}).catch((error) => console.warn("No 3D picture here", error)); // the rest of the page works without it
-	yard?.pick(select.value);
+	}).catch((error) => {
+		console.warn("No 3D picture here", error);
+		$("walk").classList.add("bare");
+	}); // the rest of the page works without it
+	aisle?.pick(select.value);
 	addEventListener("resize", () => {
 		showWeeks(files.state, isSaved);
 		void update();
