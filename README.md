@@ -46,15 +46,7 @@ What I take from it:
 
 ## What happens every week
 
-```mermaid
-flowchart LR
-  A[One more week of sales] --> B[Check the data] --> C[Score last week's forecast] --> D{Has a group shifted?}
-  D --> E[Compare three models on the last four weeks] --> F{Clear winner?}
-  F -->|yes| G[Change the champion]
-  F -->|no| H[Keep it]
-  G --> I[Publish]
-  H --> I
-```
+<img src="docs/how.svg" alt="Every week new sales are checked, the last forecast is scored, three models are compared, and only a clear winner becomes the new champion.">
 
 GitHub Actions runs this each Monday and commits the result to `published/`. The page reads those files directly with DuckDB in the browser, so there is no server. If GitHub cannot be reached, the page uses its own saved copy.
 
