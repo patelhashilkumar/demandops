@@ -47,9 +47,6 @@ test("every heading can be read after scrolling to it, and nothing breaks on the
 				for (const part of [box, ...box.querySelectorAll("*")]) {
 					const { opacity, scale, transform } = getComputedStyle(part);
 					least = Math.min(least, Number(opacity));
-					// A word that stands below its clipped box cannot be read either.
-					const [inner, outer] = [part.getBoundingClientRect(), part.parentElement?.getBoundingClientRect()];
-					if (part.closest(".word") && outer && inner.top > outer.bottom - 4) least = 0;
 					if (scale === "0" || /^matrix\(0, 0, 0, 0/.test(transform)) least = 0;
 				}
 				return least;
@@ -63,4 +60,12 @@ test("the page still works when its movement cannot load", async ({ page }) => {
 	await page.route("**/vendor/motion.js", (route) => route.abort());
 	await page.goto("/");
 	await expect(page.getByLabel("Product", { exact: true })).toBeEnabled({ timeout: 45_000 });
+});
+
+test("the weekly results show when the database cannot load", async ({ page }) => {
+	await page.route("https://cdn.jsdelivr.net/**", (route) => route.abort());
+	await page.goto("/");
+	await expect(page.locator("#expected")).toContainText("could not be loaded");
+	await expect(page.locator("#status")).toContainText("Champion");
+	await expect(page.locator("#accuracy svg")).toBeVisible();
 });

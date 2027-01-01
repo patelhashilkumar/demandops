@@ -24,7 +24,7 @@
 </div>
 <div class="tool">
 <div class="wall">
-<div class="head"><p id="pointed">100 products</p><div id="groups" role="group" aria-label="Show sellers"></div></div>
+<div class="head"><p id="pointed">Loading 100 products…</p><div id="groups" role="group" aria-label="Show sellers"></div></div>
 <div id="wall" role="group" aria-label="All products. The product list beside it does the same."></div>
 <p class="legend"><span class="past">sold, last 4 weeks</span><span class="ahead">forecast, next 4 weeks</span></p>
 </div>
@@ -34,9 +34,8 @@
 <div id="chart" class="plot"></div>
 <p class="legend"><span class="past">sold</span><span class="ahead">forecast</span><span class="range">should hold 8 days in 10</span></p>
 <div class="stock">
-<p id="for" hidden></p>
 <p id="advice" role="status"></p>
-<p id="expected"></p>
+<p id="expected">Loading the forecasts…</p>
 <p class="costs"><label>Running out costs <input id="little" type="number" min="1" max="99" value="3" inputmode="numeric"></label> <label>for every <input id="much" type="number" min="1" max="99" value="1" inputmode="numeric"> that an unsold item costs</label></p>
 <details><summary>How this is worked out</summary><p id="formula"></p></details>
 </div>
@@ -47,7 +46,7 @@
 
 <section class="result" id="result">
 <div class="intro" data-rise>
-<h2>Only just</h2>
+<h2>Level with the old one, for now</h2>
 <p>Chronos-2 was trained on other people’s data and never on this shop. It is level with LightGBM, which learned from this shop. Both miss by a third less than the simplest rule.</p>
 </div>
 <div class="scroll"><table class="models">
@@ -67,7 +66,7 @@
 </div>
 <div id="accuracy" class="plot"></div>
 <p class="legend names"><span class="simple">Same weekday last week</span><span class="lightgbm">LightGBM</span><span class="chronos">Chronos-2</span></p>
-<p class="soft">Miss as a share of sales over the last four weeks. Lower is better. The sales are from 2009 to 2011, so this is a replay.</p>
+<p class="soft">Miss as a share of sales over the last four weeks. Lower is better. Here Chronos-2 also gets extra columns, which the row in the table above does not. The sales are from 2009 to 2011, so this is a replay.</p>
 <div class="after">
 <details><summary>All the weekly numbers</summary><div class="scroll"><table id="weeks"></table></div></details>
 <div><h3>Alerts</h3><ul id="alerts"></ul></div>

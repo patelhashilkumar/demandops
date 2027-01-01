@@ -1,4 +1,3 @@
-import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
 import { chart } from "./chart.js";
 import { suggestStock, targetShare } from "./stock.js";
 import { openWall } from "./wall.js";
@@ -7,6 +6,7 @@ import { openWall } from "./wall.js";
 let moves = {};
 import("./motion.js").then((loaded) => (moves = loaded), (error) => console.warn("No movement here", error));
 
+const DUCKDB = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm";
 const LIVE = "https://raw.githubusercontent.com/patelhashilkumar/demandops/main/published/";
 const SAVED = new URL("./data/", import.meta.url).href;
 const FILES = ["state.json", "products.json", "forecast.parquet", "recent.parquet"];
@@ -16,6 +16,7 @@ const STALE_DAYS = 10;
 const WALL_DAYS = 28;
 const KINDS = { "Same weekday last week": "simple", LightGBM: "lightgbm" }; // any other model is a Chronos
 const $ = (id) => document.getElementById(id);
+const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The newest weekly run, or the copy saved with this page when GitHub cannot be reached. */
 async function getFiles(base) {
@@ -33,6 +34,7 @@ async function getFiles(base) {
 }
 
 async function openDatabase(files) {
+	const duckdb = await import(DUCKDB); // from another site, so the weekly part must not need it
 	const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
 	// Browsers do not start a worker from another site, so this small local one loads it.
 	const start = URL.createObjectURL(
@@ -64,8 +66,9 @@ function showProduct(name, past, ahead) {
 	});
 }
 
+/** A cost that was typed in, kept between 1 and 99. */
+const cost = (id) => Math.min(99, Math.max(1, Number($(id).value) || 1));
 function showStock(ahead) {
-	const cost = (id) => Math.min(99, Math.max(1, Number($(id).value) || 1));
 	const share = targetShare(cost("little"), cost("much"));
 	const { expected, stock } = suggestStock(ahead.slice(0, DAYS_TO_STOCK), share);
 	$("advice").textContent = `Stock ${stock.toLocaleString("en-GB")}`;
@@ -138,6 +141,7 @@ async function main() {
 		return getFiles(SAVED);
 	});
 	showWeeks(files.state, isSaved);
+	onNewWidth(() => showWeeks(files.state, isSaved));
 
 	const sql = await openDatabase(files);
 	const read = async (query) => (await sql.query(query)).toArray().map((row) => row.toJSON());
@@ -160,7 +164,6 @@ async function main() {
 	const update = async () => {
 		const id = select.value;
 		wall?.pick(id);
-		$("for").textContent = files.products[id] ?? id;
 		const past = await find(`SELECT epoch_ms(date)::DOUBLE AS date, sales FROM 'recent.parquet' WHERE series_id = ? ORDER BY date`, id);
 		ahead = await find(`SELECT epoch_ms(date)::DOUBLE AS date, p10, p50, p90 FROM 'forecast.parquet' WHERE series_id = ? ORDER BY date`, id);
 		showProduct(files.products[id] ?? id, past.slice(-DAYS_SHOWN), ahead);
@@ -171,6 +174,7 @@ async function main() {
 	select.addEventListener("change", update);
 	for (const id of ["little", "much"]) {
 		$(id).addEventListener("input", () => showStock(ahead));
+		$(id).addEventListener("change", ({ target }) => (target.value = cost(id))); // shows the number that is really used
 	}
 	select.value = list.find((item) => item.group === "fast").id;
 	select.disabled = false;
@@ -184,17 +188,30 @@ async function main() {
 	wall = openWall($("wall"), $("groups"), products, (id) => {
 		select.value = id;
 		void update();
-		if ($("detail").getBoundingClientRect().top > innerHeight * 0.7) $("detail").scrollIntoView({ behavior: "smooth" });
+		if ($("detail").getBoundingClientRect().top > innerHeight * 0.7) $("detail").scrollIntoView({ behavior: isStill ? "auto" : "smooth" });
 	});
 	wall.pick(select.value);
 	moves.fillWall?.($("wall"));
+	onNewWidth(() => void update());
+}
+
+/** Phones also send "resize" when the address bar hides, and a chart must not be drawn again for that. */
+function onNewWidth(draw) {
+	let width = innerWidth;
+	let waiting;
 	addEventListener("resize", () => {
-		showWeeks(files.state, isSaved);
-		void update();
+		if (innerWidth === width) return;
+		width = innerWidth;
+		clearTimeout(waiting);
+		waiting = setTimeout(draw, 150);
 	});
 }
 
 main().catch((error) => {
 	console.error(error);
-	$("status").textContent = "The forecast could not be loaded. Please reload the page.";
+	$("product").replaceChildren(new Option("Not available"));
+	$("advice").textContent = "";
+	$("pointed").textContent = "The products could not be loaded";
+	$("expected").textContent = "The forecasts could not be loaded. Please reload the page.";
+	if (!$("weeks").children.length) $("status").textContent = "The weekly results could not be loaded. Please reload the page.";
 });
