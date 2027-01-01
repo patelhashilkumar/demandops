@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("shows a forecast and a stock suggestion on a small phone", async ({ page }) => {
 	await page.goto("/");
-	const product = page.getByLabel("Product");
+	const product = page.getByLabel("Product", { exact: true });
 	await expect(product).toBeEnabled({ timeout: 45_000 });
 	await expect(page.locator("#chart svg")).toBeVisible();
 	const advice = page.locator("#advice");
@@ -17,17 +17,20 @@ test("shows a forecast and a stock suggestion on a small phone", async ({ page }
 test("uses its saved copy when GitHub cannot be reached", async ({ page }) => {
 	await page.route("https://raw.githubusercontent.com/**", (route) => route.abort());
 	await page.goto("/");
-	await expect(page.getByLabel("Product")).toBeEnabled({ timeout: 45_000 });
+	await expect(page.getByLabel("Product", { exact: true })).toBeEnabled({ timeout: 45_000 });
 	await expect(page.locator("#status")).toContainText("copy saved with this page");
 });
 
-test("the headline stays when less motion is asked for", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
+test("the wall shows every product, and a click opens one", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.locator("#walk.ready")).toBeVisible({ timeout: 45_000 });
-	await page.evaluate(() => scrollTo(0, 5));
-	await page.waitForTimeout(400);
-	expect(await page.locator(".pitch").evaluate((box) => getComputedStyle(box).opacity)).toBe("1");
+	const cells = page.locator("#wall button");
+	await expect(cells).toHaveCount(100, { timeout: 45_000 });
+	const before = await page.getByLabel("Product", { exact: true }).inputValue();
+	await cells.nth(42).click();
+	await expect(page.getByLabel("Product", { exact: true })).not.toHaveValue(before);
+	await expect(cells.nth(42)).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("button", { name: "Slow" }).click();
+	expect(await page.locator("#wall .off").count()).toBeGreaterThan(20);
 });
 
 test("every heading can be read after scrolling to it, and nothing breaks on the way", async ({ page }) => {
@@ -59,5 +62,5 @@ test("every heading can be read after scrolling to it, and nothing breaks on the
 test("the page still works when its movement cannot load", async ({ page }) => {
 	await page.route("**/vendor/motion.js", (route) => route.abort());
 	await page.goto("/");
-	await expect(page.getByLabel("Product")).toBeEnabled({ timeout: 45_000 });
+	await expect(page.getByLabel("Product", { exact: true })).toBeEnabled({ timeout: 45_000 });
 });

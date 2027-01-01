@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemandOps: do new forecasting models beat the old ones?</title>
 <meta name="description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
-<meta name="theme-color" content="#f6e3c4">
+<meta name="theme-color" content="#06343a">
 <meta property="og:title" content="DemandOps">
 <meta property="og:description" content="A retail forecast that scores itself every week and only changes model when a new one wins.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -13,72 +13,75 @@
 </head>
 <body>
 <main>
-<section class="walk" id="walk">
-<div class="view">
-<div id="stage" aria-hidden="true"></div>
+<section class="explore" id="explore">
 <header class="top">
 <a class="brand" href="./">DemandOps</a>
-<nav aria-label="Page"><a href="#ahead">Forecast</a><a href="#stocking">Stock</a><a href="#weekly">Weekly scores</a><a href="https://github.com/patelhashilkumar/demandops">GitHub</a></nav>
+<nav aria-label="Page"><a href="#result">The result</a><a href="#weekly">Every week</a><a href="#misses">What it misses</a><a href="https://github.com/patelhashilkumar/demandops">GitHub</a></nav>
 </header>
 <div class="pitch">
 <h1>Do new forecasting models beat the old ones?</h1>
 <p>Every week this forecast scores itself on 100 real products, lets three models compete, and changes model only when a new one wins.</p>
 </div>
-<div class="dock">
-<div class="days" id="days" hidden>
-<button id="play" type="button">Pause</button>
-<label><span id="day">Day 1</span><input id="when" type="range" min="0" max="27" value="0" step="1"></label>
-<p id="unit"></p>
+<div class="tool">
+<div class="wall">
+<div class="head"><p id="pointed">100 products</p><div id="groups" role="group" aria-label="Show sellers"></div></div>
+<div id="wall" role="group" aria-label="All products. The product list beside it does the same."></div>
+<p class="legend"><span class="past">sold, last 4 weeks</span><span class="ahead">forecast, next 4 weeks</span></p>
 </div>
-<p id="status" role="status">Loading the latest forecast…</p>
-</div>
-<div id="tag" hidden></div>
-</div>
-</section>
-
-<section class="answer">
-<h2>Only just</h2>
-<p>A new model that was trained on other people's data is level with one that learned from this shop. Both miss by a third less than the simplest rule.</p>
-<ul>
-<li style="--v:123"><span>Same weekday last week</span><b>123%</b></li>
-<li style="--v:85"><span>LightGBM, trained on this shop</span><b>85%</b></li>
-<li style="--v:84"><span>Chronos-2, never trained on it</span><b>84%</b></li>
-</ul>
-<p class="soft">The miss as a share of sales, over six past periods of four weeks. Lower is better.</p>
-</section>
-
-<div class="tape" aria-hidden="true"><div><span>Scored every week</span><span>100 products</span><span>Three models</span><span>One champion</span><span>Scored every week</span><span>100 products</span><span>Three models</span><span>One champion</span><span>Scored every week</span><span>100 products</span><span>Three models</span><span>One champion</span><span>Scored every week</span><span>100 products</span><span>Three models</span><span>One champion</span></div></div>
-
-<section class="ahead" id="ahead" aria-labelledby="pick">
-<h2 id="pick">Four weeks ahead</h2>
+<div class="detail" id="detail">
 <label for="product">Product</label>
 <select id="product" disabled></select>
 <div id="chart" class="plot"></div>
-<p class="soft" id="legend"><span class="key actual"></span> sold <span class="key middle"></span> forecast <span class="key range"></span> the range that should hold 8 days in 10</p>
+<p class="legend"><span class="past">sold</span><span class="ahead">forecast</span><span class="range">should hold 8 days in 10</span></p>
+<div class="stock">
+<p id="for" hidden></p>
+<p id="advice" role="status"></p>
+<p id="expected"></p>
+<p class="costs"><label>Running out costs <input id="little" type="number" min="1" max="99" value="3" inputmode="numeric"></label> <label>for every <input id="much" type="number" min="1" max="99" value="1" inputmode="numeric"> that an unsold item costs</label></p>
+<details><summary>How this is worked out</summary><p id="formula"></p></details>
+</div>
+</div>
+</div>
+<p id="status" role="status">Loading the latest forecast…</p>
 </section>
 
-<section class="stocking" id="stocking" aria-labelledby="stock">
-<div>
-<h2 id="stock">How much to stock for the next 7 days</h2>
-<div class="row">
-<label>Running out costs <input id="little" type="number" min="1" max="99" value="3" inputmode="numeric"></label>
-<label>for every <input id="much" type="number" min="1" max="99" value="1" inputmode="numeric"> that an unsold item costs</label>
+<section class="result" id="result">
+<div class="intro" data-rise>
+<h2>Only just</h2>
+<p>Chronos-2 was trained on other people’s data and never on this shop. It is level with LightGBM, which learned from this shop. Both miss by a third less than the simplest rule.</p>
 </div>
-</div>
-<div class="slip">
-<p id="for"></p>
-<p id="advice" class="big" role="status"></p>
-<p class="soft" id="formula"></p>
-</div>
+<div class="scroll"><table class="models">
+<thead><tr><th>Model</th><th>Miss, as a share of sales<small>lower is better</small></th><th>Days inside the range<small>should be 80%</small></th><th>Time for 100 products<small>lower is better</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">Same weekday last week<small>the simplest rule</small></th><td data-name="Miss, as a share of sales"><b>123%</b><span class="measure" aria-hidden="true"><i style="width:100.0%"></i></span></td><td data-name="Days inside the range" class="best"><b>80%</b><span class="measure" aria-hidden="true"><i style="width:80.0%"></i></span></td><td data-name="Time for 100 products" class="best"><b>0.1 s</b><span class="measure" aria-hidden="true"><i style="width:2.9%"></i></span></td></tr>
+<tr><th scope="row">LightGBM<small>learned from this shop</small></th><td data-name="Miss, as a share of sales"><b>85%</b><span class="measure" aria-hidden="true"><i style="width:69.1%"></i></span></td><td data-name="Days inside the range" class="best"><b>80%</b><span class="measure" aria-hidden="true"><i style="width:80.0%"></i></span></td><td data-name="Time for 100 products"><b>1.7 s</b><span class="measure" aria-hidden="true"><i style="width:50.0%"></i></span></td></tr>
+<tr><th scope="row">Chronos-2<small>not trained on this shop</small></th><td data-name="Miss, as a share of sales" class="best"><b>84%</b><span class="measure" aria-hidden="true"><i style="width:68.3%"></i></span></td><td data-name="Days inside the range"><b>72%</b><span class="measure" aria-hidden="true"><i style="width:72.0%"></i></span></td><td data-name="Time for 100 products"><b>3.4 s</b><span class="measure" aria-hidden="true"><i style="width:100.0%"></i></span></td></tr>
+</tbody></table></div>
+<p class="soft">Six past periods of four weeks, from January to June 2011. One point is not a win: a new model must be at least 2% better to take over. Chronos-2 may have met this data before, in its own training. That could not be confirmed.</p>
 </section>
 
-<section class="weekly" id="weekly" aria-labelledby="week">
-<h2 id="week">Week by week</h2>
+<section class="weekly" id="weekly">
+<div class="intro" data-rise>
+<h2>It proves itself again every week</h2>
+<p>Each Monday the shop moves one week ahead. New sales are checked, the last forecast is scored, and the three models compete on the last four weeks.</p>
+</div>
 <div id="accuracy" class="plot"></div>
-<p class="soft">The miss as a share of sales (WAPE), for the forecast that was live. Lower is better.</p>
-<div class="scroll"><table id="weeks"></table></div>
-<h3>Alerts</h3>
-<ul id="alerts"></ul>
+<p class="legend names"><span class="simple">Same weekday last week</span><span class="lightgbm">LightGBM</span><span class="chronos">Chronos-2</span></p>
+<p class="soft">Miss as a share of sales over the last four weeks. Lower is better. The sales are from 2009 to 2011, so this is a replay.</p>
+<div class="after">
+<details><summary>All the weekly numbers</summary><div class="scroll"><table id="weeks"></table></div></details>
+<div><h3>Alerts</h3><ul id="alerts"></ul></div>
+</div>
+</section>
+
+<section class="misses" id="misses">
+<h2>What it misses</h2>
+<div class="three" data-rise>
+<article><div class="pair"><p style="--part:100%"><b>624</b> sold</p><p class="guess" style="--part:2.9%"><b>18</b> forecast</p></div><h3>One big order</h3><p>On 4 August someone bought 624 toadstool night lights in a day.</p></article>
+<article><div class="pair"><p style="--part:100%"><b>518</b> sold</p><p class="guess" style="--part:0%"><b>About 0</b> forecast</p></div><h3>Rare sellers look dead</h3><p>For 15 quiet products it expected nothing at all. 227 of these sales were one pink wall clock.</p></article>
+<article><div class="pair"><p style="--part:80%"><b>80%</b> promised</p><p class="guess" style="--part:75%"><b>75%</b> held</p></div><h3>Too sure of itself</h3><p>Its range held fewer days than it should, so the stock advice is a little low.</p></article>
+</div>
+<p class="soft">All three are from the forecast of 11 July to 7 August 2011.</p>
 </section>
 </main>
 <footer>

@@ -1,17 +1,17 @@
 <div align="center">
 
-<a href="https://demandops.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A walk down a warehouse aisle, where the boxes on 100 shelves are the forecast for 100 products"></a>
+<a href="https://demandops.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A wall of 100 small charts, one for each product. A click opens its forecast and how much to stock"></a>
 
 # DemandOps
 
 **A retail forecast that scores itself every week and only changes model when a new one wins.**
 
-<a href="https://demandops.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-1d4fae?style=for-the-badge"></a>
+<a href="https://demandops.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-0d7f86?style=for-the-badge"></a>
 
 <a href="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml"><img alt="Tests" src="https://github.com/patelhashilkumar/demandops/actions/workflows/ci-deploy.yml/badge.svg"></a>
-<img alt="models: LightGBM, Chronos-2" src="https://img.shields.io/badge/models-LightGBM%2C%20Chronos--2-1d4fae">
-<img alt="runs on: GitHub Actions, weekly" src="https://img.shields.io/badge/runs%20on-GitHub%20Actions%2C%20weekly-1d4fae">
-<img alt="tests: 34 + 7" src="https://img.shields.io/badge/tests-34%20%2B%207-1d4fae">
+<img alt="models: LightGBM, Chronos-2" src="https://img.shields.io/badge/models-LightGBM%2C%20Chronos--2-0d7f86">
+<img alt="runs on: GitHub Actions, weekly" src="https://img.shields.io/badge/runs%20on-GitHub%20Actions%2C%20weekly-0d7f86">
+<img alt="tests: 34 + 5" src="https://img.shields.io/badge/tests-34%20%2B%205-0d7f86">
 <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-555">
 
 <a href="#what-happens-every-week">What happens every week</a> &nbsp;•&nbsp; <a href="#what-fails">What fails</a> &nbsp;•&nbsp; <a href="#run-it">Run it</a>
@@ -22,7 +22,7 @@
 | :---: | :---: | :---: |
 | miss for the new model and the old one: a tie | miss for the simplest rule | normal weeks gave a false alarm |
 
-The boxes on the site are the forecast itself: one stack for each of the 100 products, and its height is that day's number.
+On the site, every product has its own small chart: what it sold in the last four weeks, and the forecast for the next four.
 
 ## Do new forecasting models beat the old ones?
 
@@ -103,7 +103,7 @@ The other commands are in [AGENTS.md](AGENTS.md). [DATA.md](DATA.md) describes t
 
 ## Credits
 
-Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Fonts: Barlow and Barlow Condensed by Jeremy Tribby (OFL). The box pictures are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene). 3D scene: [three.js](https://threejs.org) (MIT). Movement: [Motion](https://motion.dev) and smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) (both MIT).
+Data: Online Retail II by Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Model: [Chronos-2](https://huggingface.co/amazon/chronos-2) by Amazon, Apache 2.0. Code: MIT. Font: Schibsted Grotesk by Bakken & Bæck (OFL). Movement: [Motion](https://motion.dev) and smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) (both MIT).
 
 ---
 
